@@ -1,0 +1,8 @@
+{
+  "source": "anofm",
+  "apiBase": "https://api.peviitor.ro/v1",
+  "jobDetailsPrefix": "https://mediere.anofm.ro/app/module/mediere/job/",
+  "maxAgeDays": 180,
+  "expiredMarkers": [],
+  "userAgent": "grjobrazvy-srl-python-scraper"
+}

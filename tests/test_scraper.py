@@ -1,28 +1,56 @@
-import sys
 import unittest
-from pathlib import Path
+from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-import scraper  # noqa: E402
+from scraper import api, index
+from scraper.config import company_config, scraper_config
 
 
-class TestScraper(unittest.TestCase):
-    def test_constants(self):
-        self.assertTrue(scraper.CIF)
-        self.assertTrue(scraper.COMPANY)
-        self.assertTrue(scraper.UPLOAD_URL.startswith("https://"))
+class TestConfig(unittest.TestCase):
+    def test_company_identity(self):
+        self.assertEqual(company_config["id"], '43269194')
+        self.assertEqual(company_config["company"], 'GRJOBRAZVY S.R.L.')
+        self.assertEqual(scraper_config["source"], "anofm")
 
-    def test_build_job(self):
-        job = scraper.build_job(
-            {"title": "Test Job", "url": "https://example.com/job",
-             "date": "2026-11-30", "location": ["Sibiu"]},
+    def test_prefix_is_anofm_job_url(self):
+        self.assertTrue(scraper_config["jobDetailsPrefix"].startswith("https://mediere.anofm.ro/"))
+
+
+class TestMapping(unittest.TestCase):
+    def test_map_to_job(self):
+        job = index.map_to_job(
+            {"title": "Test Job", "url": "https://example.com/job", "date": "2026-11-30"},
             "2026-11-30T12:00:00Z",
         )
-        self.assertEqual(job["cif"], scraper.CIF)
-        self.assertEqual(job["company"], scraper.COMPANY)
-        self.assertEqual(job["title"], "Test Job")
+        self.assertEqual(job["cif"], '43269194')
+        self.assertEqual(job["company"], 'GRJOBRAZVY S.R.L.')
+        self.assertEqual(job["location"], ['Șelimbăr'])
         self.assertEqual(job["status"], "scraped")
-        self.assertTrue(job["location"])
+
+
+class TestCleanup(unittest.TestCase):
+    def test_stale_urls_only_for_our_source(self):
+        existing = [
+            {"url": "https://mediere.anofm.ro/app/module/mediere/job/1"},
+            {"url": "https://www.9to5.ro/loc-de-munca/test/"},
+        ]
+        fresh = {"https://mediere.anofm.ro/app/module/mediere/job/2"}
+        stale = api.stale_urls(existing, fresh, scraper_config["jobDetailsPrefix"])
+        self.assertEqual(stale, ["https://mediere.anofm.ro/app/module/mediere/job/1"])
+
+    def test_cleanup_deletes_only_stale_jobs_from_our_source(self):
+        existing = [
+            {"url": "https://mediere.anofm.ro/app/module/mediere/job/1"},
+            {"url": "https://mediere.anofm.ro/app/module/mediere/job/2"},
+            {"url": "https://www.9to5.ro/loc-de-munca/test/"},
+        ]
+        fresh = {"https://mediere.anofm.ro/app/module/mediere/job/2"}
+        with mock.patch.object(api, "query_jobs", return_value=existing), \
+                mock.patch.object(api, "delete_job", return_value=True) as delete:
+            deleted, failed = api.cleanup_stale(
+                company_config["id"], fresh, scraper_config["jobDetailsPrefix"], verify=False)
+        self.assertEqual(deleted, [existing[0]["url"]])
+        self.assertEqual(failed, [])
+        delete.assert_called_once_with(existing[0]["url"])
 
 
 if __name__ == "__main__":
