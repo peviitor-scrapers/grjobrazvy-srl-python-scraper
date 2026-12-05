@@ -1,7 +1,7 @@
 import unittest
 from unittest import mock
 
-from scraper import api, index
+from scraper import anaf, api, index
 from scraper.config import company_config, scraper_config
 
 
@@ -25,6 +25,28 @@ class TestMapping(unittest.TestCase):
         self.assertEqual(job["company"], 'GRJOBRAZVY S.R.L.')
         self.assertEqual(job["location"], ['Șelimbăr'])
         self.assertEqual(job["status"], "scraped")
+
+
+class TestCleanTitle(unittest.TestCase):
+    def test_strips_cor_code_prefix(self):
+        self.assertEqual(anaf.clean_title("962101 - CURIER"), "CURIER")
+        self.assertEqual(anaf.clean_title("962101-CURIER"), "CURIER")
+        self.assertEqual(anaf.clean_title("962101 CURIER"), "CURIER")
+        self.assertEqual(anaf.clean_title("962101. CURIER"), "CURIER")
+
+    def test_strips_repeated_cor_code_prefix(self):
+        self.assertEqual(anaf.clean_title("962101 - 962101 - CURIER"), "CURIER")
+
+    def test_keeps_plain_title(self):
+        self.assertEqual(anaf.clean_title("CURIER"), "CURIER")
+
+    def test_map_to_job_strips_cor_code(self):
+        job = index.map_to_job(
+            {"title": "962101 - CURIER", "url": "https://mediere.anofm.ro/app/module/mediere/job/1",
+             "date": "2026-12-05"},
+            "2026-12-05T12:00:00Z",
+        )
+        self.assertEqual(job["title"], "CURIER")
 
 
 class TestCleanup(unittest.TestCase):

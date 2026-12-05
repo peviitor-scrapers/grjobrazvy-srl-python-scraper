@@ -14,7 +14,7 @@ import pathlib
 import sys
 
 from . import api
-from .anaf import find_jobs
+from .anaf import clean_title, find_jobs
 from .config import company_config, scraper_config
 from .markdown_generator import generate_index_html, generate_jobs_markdown
 
@@ -27,7 +27,7 @@ PREFIX = scraper_config["jobDetailsPrefix"]
 def map_to_job(raw_job, scraped_at):
     return {
         "url": raw_job["url"],
-        "title": raw_job["title"],
+        "title": clean_title(raw_job["title"]),
         "company": COMPANY,
         "cif": CIF,
         "location": list(LOCATION),

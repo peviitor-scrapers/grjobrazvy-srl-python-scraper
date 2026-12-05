@@ -3,6 +3,14 @@
 Toate modificările notabile ale proiectului sunt documentate aici.
 Formatul urmează [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.1] - 2026-12-05
+
+### Fixed
+
+- Titlurile ANOFM nu mai conțin codul COR (`962101 - CURIER` → `CURIER`).
+  Regula se aplică la citirea sursei și, ca plasă de siguranță, în maparea
+  către payload.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed

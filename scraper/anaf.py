@@ -8,6 +8,7 @@ sunt ignorate.
 
 import html as H
 import json
+import re
 import urllib.error
 import urllib.request
 from datetime import date
@@ -20,9 +21,26 @@ JOB_PREFIX = scraper_config["jobDetailsPrefix"]
 MAX_AGE = int(scraper_config["maxAgeDays"])
 USER_AGENT = scraper_config["userAgent"]
 
+# Codul COR din fata titlului ANOFM, ex. "962101 - CURIER", "962101-CURIER",
+# "962101 CURIER" sau "962101. CURIER". Se elimina intotdeauna: peviitor
+# publica titlul ocupatiei, nu codul de clasificare.
+TITLE_CODE_RE = re.compile(r"^\s*\d{6}\s*(?:[-–—.:]\s*)?")
+
 
 def clean(text):
     return H.unescape(" ".join(str(text or "").split())).strip()
+
+
+def clean_title(text):
+    """Titlul fara codul COR din fata (ex. "962101 - CURIER" -> "CURIER")."""
+    title = clean(text)
+    while True:
+        stripped = TITLE_CODE_RE.sub("", title, count=1).strip()
+        if stripped == title:
+            return title
+        if not stripped:
+            return ""
+        title = stripped
 
 
 def _fetch_page(page):
@@ -68,7 +86,7 @@ def find_jobs():
                 if valid_to and valid_to < today:
                     continue
                 job_id = str(row.get("id") or "")
-                title = clean(row.get("cor_name") or row.get("occupation"))
+                title = clean_title(row.get("cor_name") or row.get("occupation"))
                 if not job_id or not title or job_id in seen:
                     continue
                 seen.add(job_id)
