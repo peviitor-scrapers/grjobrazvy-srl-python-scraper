@@ -1,31 +1,70 @@
 # Contributing
 
-## Rulare locală
+## Getting started
 
 ```bash
-python -m unittest discover -s tests -v
-python -m scraper.index               # dry-run
-python -m scraper.index --upload      # publicare în peviitor
+git clone git@github.com:peviitor-scrapers/nova-power-gas-sa-python-scraper.git
+cd nova-power-gas-sa-python-scraper
+python3 -m venv .venv && source .venv/bin/activate
+python3 -m pip install -r requirements.txt
 ```
 
-Nu sunt necesare dependențe externe (Python 3.9+).
+## Reporting issues
 
-## Structura
+Every code change must have a corresponding GitHub issue — see
+[`ai/ISSUES.md`](ai/ISSUES.md). Open issues at
+[peviitor-scrapers/nova-power-gas-sa-python-scraper/issues](https://github.com/peviitor-scrapers/nova-power-gas-sa-python-scraper/issues).
 
-- `scraper/` — codul: `index.py` (orchestrare), `anaf.py` (sursa ANOFM),
-  `api.py` (API-ul peviitor), `job_validator.py` + `validate_jobs.py`
-  (verificare/ștergere joburi expirate), `markdown_generator.py` (`docs/`).
-- `scraper/config/company.json` — identitatea firmei (sursa unică de adevăr).
-- `scraper/config/scraper.json` — sursa, prefixul URL-urilor, limite.
-- `tests/` — teste unitare și de consistență (fără rețea).
-- `docs/` — pagina GitHub Pages generată.
-- `ai/` — note pentru mentenanță cu ajutorul agenților AI.
+### Bug report structure
 
-## Reguli
+Bug reports must follow this structure:
 
-- Nu modifica manual `docs/jobs.md`, `docs/company.json` sau `docs/index.html`;
-  sunt regenerate de scraper.
-- Ștergerea joburilor se face numai pentru URL-urile de sub
-  `jobDetailsPrefix`, ca să nu fie afectate joburile altor surse pe același CIF.
-- Orice modificare de cod trebuie să treacă `python -m unittest discover -s tests`.
-- Nu commit-a date personale, token-uri sau fișiere de cache.
+- **ENVIRONMENT** — OS, Python version, and the command / configuration used.
+- **STEPS TO REPRODUCE** — numbered steps that trigger the bug.
+- **EXPECTED RESULTS** — what should happen.
+- **ACTUAL RESULTS** — what actually happens (include error messages and logs).
+
+Use this template:
+
+```markdown
+### ENVIRONMENT
+- OS: ...
+- Python: ...
+- Command / config: ...
+
+### STEPS TO REPRODUCE
+1. ...
+2. ...
+3. ...
+
+### EXPECTED RESULTS
+...
+
+### ACTUAL RESULTS
+...
+```
+
+## Code style
+
+- Python 3.9+.
+- No comments unless they explain *why* (mirrors repo conventions).
+- Module-level docstrings; short function docstrings.
+- Run tests before pushing:
+
+```bash
+python3 -m pytest tests/unit tests/consistency
+```
+
+## Adding a test
+
+Add to the appropriate directory under `tests/`:
+
+- `unit/` — mocked HTTP, no network.
+- `integration/` — live APIs, `pytest.skip` when unreachable.
+- `e2e/` — real board scrape, `pytest.skip` when unreachable.
+- `consistency/` — repo identity and template conventions.
+
+## Updating company data
+
+Only edit `scraper/config/company.json` (single source of truth). After a
+scrape, `docs/company.json` is regenerated automatically.

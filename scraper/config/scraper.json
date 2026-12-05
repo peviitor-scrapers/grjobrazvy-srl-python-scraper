@@ -2,7 +2,7 @@
   "source": "anofm",
   "apiBase": "https://api.peviitor.ro/v1",
   "jobDetailsPrefix": "https://mediere.anofm.ro/app/module/mediere/job/",
+  "anofmApi": "https://mediere.anofm.ro/api/entity/vw_public_job_posting",
   "maxAgeDays": 180,
-  "expiredMarkers": [],
-  "userAgent": "grjobrazvy-srl-python-scraper"
+  "userAgent": "job_seeker_ro_spider"
 }

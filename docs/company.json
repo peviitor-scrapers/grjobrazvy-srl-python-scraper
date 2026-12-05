@@ -1,13 +1,12 @@
 {
   "id": "43269194",
   "company": "GRJOBRAZVY S.R.L.",
-  "brand": null,
+  "brand": "",
   "status": "activ",
   "location": [
     "Șelimbăr"
   ],
   "website": [],
   "career": [],
-  "scraperFile": "https://github.com/peviitor-scrapers/grjobrazvy-srl-python-scraper/actions/workflows/job-seeker-ro-spider.yml",
-  "lastScraped": "2026-12-05T16:38:26Z"
+  "scraperFile": "https://github.com/peviitor-scrapers/grjobrazvy-srl-python-scraper/actions/workflows/job-seeker-ro-spider.yml"
 }

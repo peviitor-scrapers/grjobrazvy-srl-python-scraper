@@ -1,64 +1,74 @@
-"""CLI pentru verificarea si curatarea joburilor publicate.
+"""
+validate_jobs.py — CLI job URL validator.
 
-Rulare:
-  python -m scraper.validate_jobs --mode content --dry-run
-  python -m scraper.validate_jobs --mode content --delete
+Usage:
+  python -m scraper.validate_jobs <CIF> [--mode head|content] [--dry-run] [--delete]
 """
 
 import argparse
 import sys
 
-from . import api
+from .api import delete_job_by_url, query_solr
+from .job_validator import validate_by_browser, validate_by_content, validate_by_head
 from .config import company_config, scraper_config
-from .job_validator import validate_by_content, validate_by_head
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="Valideaza URL-urile joburilor din peviitor")
-    parser.add_argument("--mode", default="head", choices=["head", "content"])
-    parser.add_argument("--dry-run", action="store_true", help="Nu sterge nimic")
-    parser.add_argument("--delete", action="store_true", help="Sterge joburile expirate")
-    args = parser.parse_args(argv)
+BOARD_PREFIX = scraper_config.get("jobDetailsPrefix") or f"{scraper_config['apiBase']}/apply/jobs/details/"
 
-    cif = company_config["id"]
-    prefix = scraper_config["jobDetailsPrefix"]
-    docs = api.query_jobs(cif)
-    print(f"Joburi publicate pentru CIF {cif}: {len(docs)}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Validate job URLs from SOLR by CIF")
+    parser.add_argument("cif", nargs="?", default=company_config["id"],
+                        help="Company CIF (default from config)")
+    parser.add_argument("--mode", default="head", choices=["head", "content", "browser"])
+    parser.add_argument("--dry-run", action="store_true", help="Do not delete anything")
+    parser.add_argument("--delete", action="store_true", help="Delete invalid jobs")
+    args = parser.parse_args()
+
+    result = query_solr(args.cif)
+    docs = result["docs"]
+    print(f"Total jobs in SOLR for CIF {args.cif}: {result['numFound']}")
 
     invalid = []
-    for index, doc in enumerate(docs, start=1):
-        url = doc["url"]
-        check = validate_by_content(url) if args.mode == "content" else validate_by_head(url)
-        print(f"[{index}/{len(docs)}] {check['status'].upper()} - {url}")
+    for i, job in enumerate(docs, start=1):
+        url = job.get("url", "")
+        if args.mode == "content":
+            check = validate_by_content(url)
+        elif args.mode == "browser":
+            check = validate_by_browser(url)
+        else:
+            check = validate_by_head(url)
+        flag = {"active": "OK", "expired": "EXPIRED", "error": "ERROR"}.get(check["status"], check["status"])
+        print(f"[{i}/{len(docs)}] {flag} - {url}")
         if check["status"] != "active":
             invalid.append(url)
 
     if not invalid:
-        print("Toate URL-urile sunt valide.")
+        print("\n✅ All URLs valid")
         return 0
 
-    print(f"URL-uri invalide: {len(invalid)}")
+    print(f"\n⚠️ {len(invalid)} invalid URL(s)")
     if args.dry_run:
-        print("Dry run - nu s-a sters nimic.")
+        print("Dry run — nothing deleted.")
         return 0
-    if not args.delete:
-        print("Ruleaza din nou cu --delete pentru a sterge joburile expirate.")
-        return 1
+    if args.delete:
+        deletable = [u for u in invalid if u.startswith(BOARD_PREFIX)]
+        skipped = [u for u in invalid if not u.startswith(BOARD_PREFIX)]
+        if skipped:
+            print(f"  ⚠️ Skipping {len(skipped)} invalid URL(s) from other sources (outside board prefix).")
+        if not deletable:
+            print("  ✅ No invalid board URLs to delete.")
+            return 0
+        for url in deletable:
+            try:
+                delete_job_by_url(url)
+                print(f"  Deleted: {url}")
+            except Exception as err:
+                print(f"  ⚠️ Failed to delete {url}: {err}")
+        return 0
 
-    deletable = [url for url in invalid if url.startswith(prefix)]
-    skipped = [url for url in invalid if not url.startswith(prefix)]
-    if skipped:
-        print(f"Nu sterg {len(skipped)} URL-uri din alta sursa (in afara prefixului).")
-    if not deletable:
-        print("Niciun URL al acestei surse de sters.")
-        return 0
-    for url in deletable:
-        try:
-            api.delete_job(url)
-            print(f"Sters: {url}")
-        except Exception as exc:  # noqa: BLE001 - raportam si continuam
-            print(f"Eroare la stergerea {url}: {exc}")
-    return 0
+    print("Use --delete to remove them, or --dry-run to preview.")
+    return 1
 
 
 if __name__ == "__main__":

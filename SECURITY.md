@@ -1,16 +1,16 @@
 # Security Policy
 
-## Raportarea unei vulnerabilități
+## Reporting a Vulnerability
 
-Nu deschide un issue public. Raportează problemele de securitate privat, prin
-GitHub Security Advisories pe acest repository sau la
-[aocpeviitor@gmail.com](mailto:aocpeviitor@gmail.com).
+Do **not** open a public issue. Report vulnerabilities privately via GitHub
+security advisories on this repository.
 
-Vom confirma raportul în maximum 5 zile lucrătoare și vom lucra la remediere
-înainte de divulgare.
+We will acknowledge the report within 5 business days and work on a fix before
+disclosure.
 
-## Domeniu
+## Scope
 
-- Scraperul folosește doar API-uri publice și nu stochează credențiale.
-- Nu se commit date personale, token-uri, cookie-uri sau capturi de sesiune.
-- Joburile publicate conțin doar datele publice ale ofertelor.
+- Credentials and tokens: never commit secrets. API interactions use the
+  public `job_seeker_ro_spider` user agent only.
+- Cache files: `scraper/anaf_cache.json` is git-ignored and contains only
+  public company data.

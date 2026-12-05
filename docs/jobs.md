@@ -1,20 +1,20 @@
 # GRJOBRAZVY S.R.L.
 
-## Date companie
+## Company Info
 
-| Camp | Valoare |
-|------|---------|
+| Field | Value |
+|-------|-------|
 | CIF | 43269194 |
-| Scraperfile | https://github.com/peviitor-scrapers/grjobrazvy-srl-python-scraper/actions/workflows/job-seeker-ro-spider.yml |
-| LastScraped | 2026-12-05T16:38:26Z |
+| LastScraped | 2026-12-05 |
 
-## Joburi (1)
+## Jobs (1)
 
 ### CURIER
 
 - **URL**: [https://mediere.anofm.ro/app/module/mediere/job/3456249](https://mediere.anofm.ro/app/module/mediere/job/3456249)
-- **Locatie**: Șelimbăr
-- **Regim**: on-site
+- **Location**: Șelimbăr
+- **Work Mode**: on-site
+- **Status**: scraped
 
 ---
-_Generat la 2026-12-05T16:38:27Z_
+_Generated at 2026-12-05T17:11:00Z_
