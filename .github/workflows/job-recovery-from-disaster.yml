@@ -31,9 +31,9 @@ jobs:
 
           CIF=$(jq -r '.id' scraper/config/company.json)
           LEGAL_NAME=$(jq -r '.company' scraper/config/company.json)
-          BRAND=$(jq -r '.brand' scraper/config/company.json)
-          WEBSITE=$(jq -r '.website[0]' scraper/config/company.json)
-          CAREER=$(jq -r '.career[0]' scraper/config/company.json)
+          BRAND=$(jq -r '.brand // ""' scraper/config/company.json)
+          WEBSITE=$(jq -r '.website[0] // ""' scraper/config/company.json)
+          CAREER=$(jq -r '.career[0] // ""' scraper/config/company.json)
           DEFAULT_LOC=$(jq -r '.location[0]' scraper/config/company.json)
           SCRAPER_FILE=$(jq -r '.scraperFile' scraper/config/company.json)
           TODAY=$(date -u +%Y-%m-%d)
@@ -71,7 +71,9 @@ jobs:
             --arg loc "$DEFAULT_LOC" \
             --arg today "$TODAY" \
             --arg scraperFile "$SCRAPER_FILE" \
-            '{id:$id,company:$company,brand:$brand,status:"activ",location:[$loc],website:[$website],career:[$career],lastScraped:$today,scraperFile:$scraperFile}' \
+            '{id:$id,company:$company,brand:$brand,status:"activ",location:[$loc],lastScraped:$today,scraperFile:$scraperFile}
+             + (if $website == "" then {} else {website:[$website]} end)
+             + (if $career == "" then {} else {career:[$career]} end)' \
             > company_data.json
 
           echo "Inserting:"
@@ -142,8 +144,8 @@ jobs:
           check_field "Brand"      "$BRAND"       "$(echo "$D" | jq -r '.brand')"
           check_field "Status"     "activ"        "$(echo "$D" | jq -r '.status')"
           check_array "Location"   "$(echo "$D" | jq '.location')"
-          check_array "Website"    "$(echo "$D" | jq '.website')"
-          check_array "Career"     "$(echo "$D" | jq '.career')"
+          check_array "Website"    "$(echo "$D" | jq '.website // []')"
+          check_array "Career"     "$(echo "$D" | jq '.career // []')"
           check_field "scraperFile" "$SCRAPER_FILE" "$(echo "$D" | jq -r '.scraperFile')"
 
           WEB_URL=$(echo "$D" | jq -r '.website[0] // ""')
