@@ -5,7 +5,7 @@
 | Field | Value |
 |-------|-------|
 | CIF | 43269194 |
-| LastScraped | 2026-12-05 |
+| LastScraped | 2026-12-06 |
 
 ## Jobs (1)
 
@@ -17,4 +17,4 @@
 - **Status**: scraped
 
 ---
-_Generated at 2026-12-05T17:15:19Z_
+_Generated at 2026-12-06T15:30:36Z_
